@@ -31,6 +31,5 @@ The other routes are there but only answer with their own name.
 ## Good to know
 
 - **No reminder goes out yet.** The steps are written (`controllers/workflow.controller.js`), but nothing starts them, and `utils/send-email.js` only writes a line to the log, because no mail provider is wired in.
-- Use the token from `sign-in`. The one from `sign-up` spells the user id another way, and the API does not know it.
 - Arcjet is set up in `config/arcjet.js`, but its line in `app.js` is commented out.
 - Do not put it on the internet like this: anybody can sign up, and everybody who is signed in sees the name and the address of everybody else.
