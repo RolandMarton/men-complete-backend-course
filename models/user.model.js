@@ -25,6 +25,13 @@ const userSchema = new mongoose.Schema(
 	},
 	{
 		timestamps: true,
+		// No answer of the API carries the password hash, whichever route sends the user.
+		toJSON: {
+			transform: (doc, user) => {
+				delete user.password;
+				return user;
+			},
+		},
 	}
 );
 

@@ -1,4 +1,3 @@
-import dayjs from 'dayjs';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const { serve } = require('@upstash/workflow/express');
@@ -13,21 +12,22 @@ export const sendReminders = serve(async (context) => {
 
 	if (!subscription || subscription.status !== 'active') return;
 
-	const renewalDate = dayjs(subscription.renewalDate);
+	const renewalDate = new Date(subscription.renewalDate);
 
-	if (renewalDate.isBefore(dayjs())) {
+	if (renewalDate < new Date()) {
 		console.log(`Renewal date has passed for subscription ${subscriptionId}. Stopping workflow.`);
 		return;
 	}
 
 	for (const daysBefore of REMINDERS) {
-		const reminderDate = renewalDate.subtract(daysBefore, 'day');
+		const reminderDate = new Date(renewalDate);
+		reminderDate.setDate(reminderDate.getDate() - daysBefore);
 
-		if (reminderDate.isAfter(dayjs())) {
+		if (reminderDate > new Date()) {
 			await sleepUntilReminder(context, `Reminder ${daysBefore} days before`, reminderDate);
 		}
 
-		if (dayjs().isSame(reminderDate, 'day')) {
+		if (new Date().toDateString() === reminderDate.toDateString()) {
 			await triggerReminder(context, `${daysBefore} days before reminder`, subscription);
 		}
 	}
@@ -41,7 +41,7 @@ const fetchSubscription = async (context, subscriptionId) => {
 
 const sleepUntilReminder = async (context, label, date) => {
 	console.log(`Sleeping until ${label} reminder at ${date}`);
-	await context.sleepUntil(label, date.toDate());
+	await context.sleepUntil(label, date);
 };
 
 const triggerReminder = async (context, label, subscription) => {
